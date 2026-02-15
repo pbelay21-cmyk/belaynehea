@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Laboratory COC - Sample (20 Minutes)</title>
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbyBx2x9f560fipdNBM260gTmvNVzJDmt5NFNnoHf6Yy_E-8hNoQtwv7KsprRgOvElu-QQ/exec?key=LAB_COC_2026";
+const PASSWORD = "afkbzmfgb";
+const EXPIRE_MINUTES = 20;
+
+async function verifyAccess() {
+    try {
+        const res = await fetch(scriptURL);
+        const createdTime = await res.text();
+        const now = Date.now();
+        const elapsedMinutes = (now - Number(createdTime)) / 60000;
+
+        if (elapsedMinutes > EXPIRE_MINUTES) {
+            document.body.innerHTML = "<h1>FILE EXPIRED</h1>";
+            return;
+        }
+
+        localStorage.setItem("lab_created_time", createdTime);
+        startVisibleTimer(EXPIRE_MINUTES - elapsedMinutes);
+    } catch (e) {
+        document.body.innerHTML = "<h1>Internet Required on First Open</h1>";
+    }
+}
+
+function startVisibleTimer(remainingMinutes) {
+    let seconds = Math.floor(remainingMinutes * 60);
+    const timer = setInterval(() => {
+        if (seconds <= 0) {
+            clearInterval(timer);
+            document.body.innerHTML = "<h1>FILE EXPIRED</h1>";
+        }
+        document.getElementById("timer").innerText =
+            Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0");
+        seconds--;
+    }, 1000);
+}
+
+function checkPassword() {
+    const input = document.getElementById("pass").value;
+    if (input === PASSWORD) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("exam").style.display = "block";
+    } else {
+        alert("Wrong Password");
+    }
+}
+
+window.onload = verifyAccess;
+</script>
+</head>
+<body>
+<h2>Laboratory COC - Sample</h2>
+<div>Remaining Time: <span id="timer"></span></div>
+
+<div id="login">
+<input type="password" id="pass" placeholder="Enter Password">
+<button onclick="checkPassword()">Start</button>
+</div>
+
+<div id="exam" style="display:none;">
+<p>1. Which anticoagulant is used for CBC test?</p>
+A. Heparin<br>
+B. EDTA<br>
+C. Citrate<br>
+D. Fluoride<br>
+<p><b>Answer: B</b></p>
+</div>
+
+</body>
+</html>
